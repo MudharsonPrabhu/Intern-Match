@@ -1045,7 +1045,7 @@ def get_resume_recommendations(engine, resume_data, stats, location_preference_o
             preferred_location=location_preference,
             preferred_sector=sector_preference,
             location_importance=location_importance,
-            top_n=10
+            top_n=5
         )
         
         return recommendations
@@ -1244,7 +1244,7 @@ def main():
     display_header(stats)
 
     # Main application layout
-    tab1, tab2, tab3, tab4, tab5 = st.tabs(["🎯 Get Recommendations", "📄 Resume Parser", "🔍 Search Internships", "📊 Analytics", "ℹ️ About"])
+    tab1, tab2, tab3, tab4 = st.tabs(["🎯 Get Recommendations", "📄 Resume Parser", "📊 Analytics", "ℹ️ About"])
 
     with tab1:
         st.markdown('<div class="form-container">', unsafe_allow_html=True)
@@ -1314,13 +1314,8 @@ def main():
                         help="How important is location matching? Higher values prioritize location preferences."
                     )
 
-                    top_n = st.slider(
-                        "📊 Number of Recommendations",
-                        min_value=5,
-                        max_value=20,
-                        value=10,
-                        help="How many recommendations do you want?"
-                    )
+                    # Always recommend top 5; remove user control
+                    top_n = 5
 
                 submitted = st.form_submit_button("🚀 Get My Recommendations", use_container_width=True)
 
@@ -1623,111 +1618,6 @@ def main():
 
     with tab3:
         st.markdown('<div class="form-container">', unsafe_allow_html=True)
-        st.markdown('<div class="form-title">🔍 Search Internships</div>', unsafe_allow_html=True)
-        st.markdown("Find internships by keywords, company, or specific criteria")
-
-        col1, col2 = st.columns([3, 1])
-
-        with col1:
-            search_query = st.text_input(
-                "Search for internships",
-                placeholder="e.g., Python Developer, Data Science, Marketing, React, Machine Learning",
-                help="Search by job title, company, skills, or sector"
-            )
-
-        with col2:
-            search_button = st.button("🔍 Search", use_container_width=True)
-
-        # Filters
-        with st.expander("🔧 Advanced Filters"):
-            col1_filter, col2_filter, col3_filter = st.columns(3)
-
-            with col1_filter:
-                # Enhanced location filter
-                location_filter_options = [
-                    "", "Work from Home", "Any Location",
-                    "Bangalore", "Mumbai", "Delhi", "Pune", "Hyderabad", "Chennai",
-                    "Kolkata", "Gurgaon", "Noida", "Ahmedabad", "Jaipur", "Kochi",
-                    "Indore", "Bhopal", "Chandigarh", "Coimbatore", "Lucknow", "Nagpur"
-                ]
-                filter_location = st.selectbox("📍 Location", location_filter_options)
-
-            with col2_filter:
-                filter_sector = st.selectbox("🏭 Sector", [""] + list(stats['top_sectors'].keys()))
-
-            with col3_filter:
-                filter_min_stipend = st.number_input("💰 Min Stipend (₹)", min_value=0, value=0, step=1000)
-                
-            # Additional filters
-            col4_filter, col5_filter = st.columns(2)
-            
-            with col4_filter:
-                filter_work_type = st.selectbox(
-                    "💼 Work Type", 
-                    ["", "Work from Home", "On-site", "Hybrid"],
-                    help="Filter by work arrangement type"
-                )
-                
-            with col5_filter:
-                filter_experience = st.selectbox(
-                    "🎯 Experience Level",
-                    ["", "Fresher", "1-2 years", "3+ years"],
-                    help="Filter by required experience level"
-                )
-        
-        st.markdown('</div>', unsafe_allow_html=True)
-
-        if search_button and search_query:
-            filters = {
-                'location': filter_location,
-                'sector': filter_sector,
-                'min_stipend': filter_min_stipend,
-                'work_type': filter_work_type,
-                'experience_level': filter_experience
-            }
-
-            with st.spinner("Searching internships..."):
-                search_results = engine.search_internships(search_query, filters)
-
-            if search_results and len(search_results) > 0:
-                st.success(f"🎉 Found {len(search_results)} internships matching your search!")
-
-                for result in search_results:
-                    with st.container():
-                        st.markdown(f"""
-                        <div class="recommendation-card fade-in-up">
-                            <div class="card-header">
-                                <div>
-                            <div class="job-title">{result['title']}</div>
-                            <div class="company-name">🏢 {result['company']}</div>
-                                </div>
-                            </div>
-                            <div class="card-details">
-                                <div class="detail-row">
-                                    <span class="detail-label">📍 Location</span>
-                                    <span class="detail-value">{result['location']}</span>
-                                </div>
-                                <div class="detail-row">
-                                    <span class="detail-label">🏭 Sector</span>
-                                    <span class="detail-value">{result['sector']}</span>
-                                </div>
-                                <div class="detail-row">
-                                    <span class="detail-label">💰 Stipend</span>
-                                    <span class="detail-value">{format_stipend(result['stipend_amount'])}</span>
-                                </div>
-                            </div>
-                            <div style="margin-top: 1.5rem; text-align: center;">
-                                <a href="{result['application_link']}" target="_blank" class="apply-button">
-                                    Apply Now 🚀
-                                </a>
-                            </div>
-                        </div>
-                        """, unsafe_allow_html=True)
-            else:
-                st.warning("🔍 No internships found matching your search criteria. Try different keywords or filters.")
-
-    with tab4:
-        st.markdown('<div class="form-container">', unsafe_allow_html=True)
         st.markdown('<div class="form-title">📊 Platform Analytics</div>', unsafe_allow_html=True)
         st.markdown("Comprehensive insights and statistics about available internships")
 
@@ -1858,7 +1748,7 @@ def main():
         
         st.markdown('</div>', unsafe_allow_html=True)
 
-    with tab5:
+    with tab4:
         st.markdown('<div class="form-container">', unsafe_allow_html=True)
         st.markdown('<div class="form-title">ℹ️ About InternMatch AI</div>', unsafe_allow_html=True)
         st.markdown("Your intelligent internship discovery platform powered by advanced AI")

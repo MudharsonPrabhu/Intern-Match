@@ -171,7 +171,7 @@ class InternshipRecommendationEngine:
         return 0.2  # Lower penalty for different locations
 
     def get_recommendations(self, user_skills, preferred_location='', preferred_sector='', 
-                          min_stipend=0, prefer_remote=False, location_importance=0.3, top_n=10):
+                          min_stipend=0, prefer_remote=False, location_importance=0.3, top_n=5):
         """
         Generate personalized internship recommendations
         """
